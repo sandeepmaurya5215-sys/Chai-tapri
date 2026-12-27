@@ -1,3 +1,16 @@
+window.onerror = function (m, s, l, c) {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#b00;color:#fff;font:11px monospace;padding:9px;white-space:pre-wrap';
+  d.textContent = 'ERROR: ' + m + ' @line ' + l;
+  document.body.appendChild(d);
+};
+window.addEventListener('load', function () {
+  var b = document.getElementById('bStart');
+  if (b) b.onclick = function () {
+    var s = document.getElementById('splash');
+    if (s) { s.classList.add('gone'); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500); }
+  };
+});
 <!DOCTYPE html>
 <html lang="hi">
 <head>
