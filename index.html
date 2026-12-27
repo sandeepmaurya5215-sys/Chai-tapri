@@ -8,28 +8,34 @@
 <title>Chai Tapri Tycoon</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-:root{--gold:#f0b653;--gold2:#ffdc9a;--cream:#fff3e2;--dim:#c3a98c;--line:rgba(240,182,83,.28);--teal:#3fc4b8;--disp:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{--gold:#f0b653;--gold2:#ffdc9a;--cream:#fff3e2;--dim:#c3a98c;--line:rgba(240,182,83,.28);--teal:#3fc4b8;--red:#e0553c;--disp:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 html,body{height:100%;overflow:hidden}
 body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixed;inset:0;overscroll-behavior:none}
 #app{height:100%;display:flex;flex-direction:column;position:relative}
 #stage{position:relative;flex:1 1 auto;overflow:hidden;min-height:0}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .9s}
 #scene.shake{animation:shk .18s}
 @keyframes shk{0%,100%{transform:translate(0,0)}33%{transform:translate(-2px,1px)}66%{transform:translate(2px,-1px)}}
 #vignette{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(120% 85% at 50% 40%,transparent 40%,rgba(8,4,10,.72) 100%)}
 #grain{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
+#daynight{position:absolute;inset:0;pointer-events:none;z-index:2;background:#0a1a3a;opacity:0;transition:opacity 3s;mix-blend-mode:multiply}
 #kettleG{transform-box:fill-box;transform-origin:50% 92%;transition:transform .07s ease-out}
 #stage.hit #kettleG{transform:scale(.9,.88)}
 #steamG path{transform-box:fill-box;transform-origin:50% 100%;animation:rise 2.8s ease-out infinite;opacity:0}
 #steamG path:nth-child(2){animation-delay:.95s}
 #steamG path:nth-child(3){animation-delay:1.9s}
 @keyframes rise{0%{opacity:0;transform:translateY(0) scale(.65)}22%{opacity:.45}100%{opacity:0;transform:translateY(-78px) scale(1.7)}}
+#steamG.hot path{animation-duration:1.3s}
 #flameG{transform-box:fill-box;transform-origin:50% 100%;animation:flick .28s steps(2) infinite alternate}
 @keyframes flick{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(.82) scaleX(1.08)}}
 .bulb{animation:glow 3.4s ease-in-out infinite}
 .bulb:nth-child(2){animation-delay:.6s}.bulb:nth-child(3){animation-delay:1.3s}
 .bulb:nth-child(4){animation-delay:1.9s}.bulb:nth-child(5){animation-delay:2.5s}
 @keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+#custG{opacity:0;transition:opacity .35s}
+#custG.on{opacity:1}
+#custG .walk{animation:walkin .7s ease-out}
+@keyframes walkin{from{transform:translateX(70px)}to{transform:translateX(0)}}
 #hud{position:absolute;top:0;left:0;right:0;z-index:8;padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
 #brandRow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #logo{font-family:var(--disp);font-size:15px;letter-spacing:.16em;color:var(--gold2);text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.85)}
@@ -45,8 +51,8 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
 #rate{font-size:9px;color:var(--dim);text-align:right;line-height:1.5;letter-spacing:.08em}
 #rate b{display:block;font-size:13px;color:var(--teal);font-family:var(--disp)}
 #boostPill{display:none;font-size:8.5px;background:var(--teal);color:#04211f;padding:2px 8px;border-radius:20px;font-weight:900;letter-spacing:.12em}
+#areaTag{position:absolute;top:calc(env(safe-area-inset-top) + 108px);left:50%;transform:translateX(-50%);z-index:8;font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold2);background:rgba(10,6,8,.7);padding:3px 11px;border-radius:20px;border:1px solid var(--line);opacity:.85}
 #tapLayer{position:absolute;left:0;right:0;bottom:64px;top:34%;z-index:5;cursor:pointer}
-#tapLayer:active{background:radial-gradient(circle at 50% 70%,rgba(240,182,83,.07),transparent 70%)}
 #ripples{position:absolute;inset:0;pointer-events:none;z-index:6}
 .rip{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(255,220,154,.85);animation:rip .55s ease-out forwards}
 @keyframes rip{to{transform:scale(6);opacity:0}}
@@ -108,6 +114,22 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
 .skin.eq .nm{color:var(--gold2)}
 .pbtn{width:100%;border:1px solid var(--gold);border-radius:13px;padding:13px;background:linear-gradient(180deg,rgba(240,182,83,.3),rgba(240,182,83,.08));color:var(--gold2);font-weight:800;font-size:11.5px;letter-spacing:.1em;cursor:pointer;font-family:var(--sans);text-transform:uppercase}
 .pbtn:disabled{opacity:.35}
+#evLayer{position:absolute;inset:0;z-index:12;pointer-events:none;display:none}
+#evLayer.on{display:block}
+#evTint{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+#evTint.rush{background:radial-gradient(circle,rgba(224,85,60,.3),transparent 75%);opacity:1}
+#evTint.spoil{background:radial-gradient(circle,rgba(120,60,180,.28),transparent 75%);opacity:1}
+#evBanner{position:absolute;top:calc(env(safe-area-inset-top) + 140px);left:0;right:0;text-align:center}
+#evTitle{font-family:var(--disp);font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 2px 14px #000}
+#evSub{font-size:10px;color:var(--gold2);margin-top:3px;letter-spacing:.14em}
+#evTime{font-family:var(--disp);font-size:26px;color:#fff;text-shadow:0 2px 12px #000;margin-top:2px}
+#pourBar{position:absolute;left:24px;right:24px;bottom:150px;height:26px;background:rgba(10,6,8,.85);border:1px solid var(--line);border-radius:14px;display:none;overflow:hidden}
+#pourBar.on{display:block}
+#pourZone{position:absolute;top:0;bottom:0;left:42%;width:16%;background:linear-gradient(180deg,#3fc4b8,#1f7a72)}
+#pourNeedle{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 12px #fff;left:0}
+#vip{position:absolute;right:26px;bottom:210px;font-size:40px;display:none;animation:bob 1s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
+#vip.on{display:block}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 #modalWrap{position:fixed;inset:0;background:rgba(6,3,6,.85);z-index:60;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
 #modalWrap.on{display:flex}
 #modal{width:100%;max-width:330px;background:linear-gradient(180deg,#241720,#150e12);border:1px solid var(--line);border-radius:19px;padding:20px;text-align:center}
@@ -208,17 +230,14 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
         <line x1="0" y1="606" x2="360" y2="604"/>
       </g>
       <rect x="0" y="470" width="360" height="5" fill="#8a5c33"/>
-      <rect x="0" y="475" width="360" height="2" fill="#2b1a0f" opacity=".6"/>
 
       <g opacity=".9">
         <ellipse cx="46" cy="510" rx="15" ry="4" fill="#000" opacity=".4" filter="url(#b3)"/>
         <path d="M36,486 L56,486 L52,510 L40,510 Z" fill="#e8dfd2" opacity=".55"/>
         <path d="M37,490 L55,490 L53,506 L39,506 Z" fill="#c98f4e" opacity=".75"/>
-        <path d="M36,486 L56,486 L56,489 L36,489 Z" fill="#fff" opacity=".4"/>
         <ellipse cx="86" cy="512" rx="15" ry="4" fill="#000" opacity=".4" filter="url(#b3)"/>
         <path d="M76,488 L96,488 L92,512 L80,512 Z" fill="#e8dfd2" opacity=".55"/>
         <path d="M77,492 L95,492 L93,508 L79,508 Z" fill="#c98f4e" opacity=".7"/>
-        <path d="M76,488 L96,488 L96,491 L76,491 Z" fill="#fff" opacity=".4"/>
         <ellipse cx="300" cy="514" rx="16" ry="4" fill="#000" opacity=".4" filter="url(#b3)"/>
         <path d="M290,490 L312,490 L308,514 L294,514 Z" fill="#e8dfd2" opacity=".55"/>
         <path d="M291,494 L311,494 L309,510 L293,510 Z" fill="#c98f4e" opacity=".7"/>
@@ -235,14 +254,12 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
         <path d="M128,462 C124,424 150,406 180,406 C210,406 236,424 232,462 C228,492 206,504 180,504 C154,504 132,492 128,462 Z" fill="url(#cop)"/>
         <path d="M142,430 C138,448 140,468 148,482 C154,490 162,494 166,486 C170,476 164,444 168,428 C172,418 150,416 142,430 Z" fill="url(#hi)" opacity=".5"/>
         <path d="M226,432 C246,424 260,410 264,402 C268,396 274,398 272,406 C268,424 252,444 232,452 Z" fill="url(#cop)"/>
-        <path d="M266,404 C268,399 273,400 272,406" stroke="#ffd0b0" stroke-width="2" fill="none" opacity=".6"/>
         <path d="M130,432 C96,434 94,474 130,482" stroke="#8a3a22" stroke-width="9" fill="none" stroke-linecap="round"/>
         <path d="M130,432 C96,434 94,474 130,482" stroke="#b8552f" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
         <ellipse cx="180" cy="408" rx="30" ry="8" fill="#7a2a18"/>
         <ellipse cx="180" cy="406" rx="30" ry="8" fill="#c85a3a"/>
         <ellipse cx="180" cy="403" rx="20" ry="6" fill="#e07a52"/>
         <circle cx="180" cy="397" r="5" fill="#f7c07a"/>
-        <circle cx="178" cy="395" r="2" fill="#ffe9c9" opacity=".9"/>
         <path d="M150,420 C158,412 168,410 176,411" stroke="#ffd0b0" stroke-width="2.5" fill="none" opacity=".35" stroke-linecap="round"/>
       </g>
 
@@ -250,6 +267,21 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
         <path d="M170,392 C164,378 176,370 170,356" stroke="#ffe8d0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
         <path d="M182,388 C176,372 190,364 184,348" stroke="#ffe8d0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
         <path d="M194,392 C188,378 200,370 194,354" stroke="#ffe8d0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
+      </g>
+
+      <g id="custG">
+        <g class="walk">
+          <circle cx="312" cy="446" r="9" fill="#2a1a20"/>
+          <path d="M303,458 C303,452 320,452 320,458 L322,490 L301,490 Z" fill="#2a1a20"/>
+        </g>
+        <g class="walk" style="animation-delay:.1s">
+          <circle cx="336" cy="450" r="8" fill="#3a2228"/>
+          <path d="M328,460 C328,455 344,455 344,460 L346,490 L327,490 Z" fill="#3a2228"/>
+        </g>
+        <g class="walk" style="animation-delay:.2s">
+          <circle cx="292" cy="452" r="8" fill="#3a2228"/>
+          <path d="M284,462 C284,457 300,457 300,462 L302,490 L283,490 Z" fill="#3a2228"/>
+        </g>
       </g>
 
       <g>
@@ -264,13 +296,10 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
           <circle cx="264" cy="468" r="4" fill="#e88b2c"/><circle cx="276" cy="468" r="4" fill="#f0a93b"/>
           <circle cx="288" cy="468" r="4" fill="#e88b2c"/><circle cx="300" cy="468" r="4" fill="#f0a93b"/>
         </g>
-        <g fill="#3f7a2e" opacity=".85">
-          <ellipse cx="66" cy="471" rx="5" ry="2.5"/><ellipse cx="102" cy="471" rx="5" ry="2.5"/>
-          <ellipse cx="258" cy="471" rx="5" ry="2.5"/><ellipse cx="294" cy="471" rx="5" ry="2.5"/>
-        </g>
       </g>
     </svg>
 
+    <div id="daynight"></div>
     <div id="vignette"></div>
     <div id="grain"></div>
     <div id="canvas"></div>
@@ -297,6 +326,7 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
         </div>
       </div>
     </div>
+    <div id="areaTag">Galli ka Kona</div>
 
     <div id="tapLayer"></div>
 
@@ -308,6 +338,17 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
     <div id="nextBar">
       <div id="nextTop"><span id="nextName">—</span><span id="nextCost">—</span></div>
       <div id="nextTrack"><div id="nextFill"></div></div>
+    </div>
+
+    <div id="evLayer">
+      <div id="evTint"></div>
+      <div id="evBanner">
+        <div id="evTitle"></div>
+        <div id="evSub"></div>
+        <div id="evTime"></div>
+      </div>
+      <div id="pourBar"><div id="pourZone"></div><div id="pourNeedle"></div></div>
+      <div id="vip">🧕</div>
     </div>
   </div>
 
@@ -351,7 +392,7 @@ body{background:#0d0810;color:var(--cream);font-family:var(--sans);position:fixe
 </div>
 <script>
 'use strict';
-var SAVE_KEY = 'chaiTapri_v1';
+var SAVE_KEY = 'chaiTapri_v3';
 var MAX_OFFLINE = 8 * 3600;
 var PRESTIGE_AT = 1e6;
 var $ = function (id) { return document.getElementById(id); };
@@ -366,6 +407,14 @@ function fmt(n) {
 }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
+var AREAS = [
+  { t: 0, nm: 'Galli ka Kona', hue: 0 },
+  { t: 5e5, nm: 'Bazaar Chowk', hue: 14 },
+  { t: 5e7, nm: 'Station Road', hue: -18 },
+  { t: 5e9, nm: 'Mall ka Food Court', hue: 120 },
+  { t: 5e11, nm: 'Chai Chain HQ', hue: 40 }
+];
+
 var UPS = [
   { id: 'kettle', ic: '🫖', nm: 'Bada Kettle', ds: 'Ek baar me zyada chai', t: 'tap', v: 1, c: 15, g: 1.15 },
   { id: 'helper', ic: '🧒', nm: 'Chhota Helper', ds: 'Khud chai banata hai', t: 'auto', v: 1, c: 60, g: 1.18 },
@@ -374,13 +423,14 @@ var UPS = [
   { id: 'elaichi', ic: '🌿', nm: 'Elaichi Premium', ds: 'Tap income x1.5', t: 'mult', v: 1.5, c: 2200, g: 1.55 },
   { id: 'stove', ic: '🍳', nm: 'Doosra Stove', ds: 'Helper tez chalta hai', t: 'auto', v: 30, c: 9500, g: 1.2 },
   { id: 'samosa', ic: '🥟', nm: 'Samosa Counter', ds: 'Chai ke saath nashta', t: 'auto', v: 150, c: 65000, g: 1.21 },
-  { id: 'assist', ic: '🧑‍🍳', nm: 'Chai Assistant', ds: 'Poora staff laga do', t: 'auto', v: 900, c: 480000, g: 1.22 },
-  { id: 'seat', ic: '🪑', nm: 'Baithak', ds: 'Customer rukte hain', t: 'auto', v: 5200, c: 3.4e6, g: 1.23 },
-  { id: 'bike', ic: '🏍️', nm: 'Bike Delivery', ds: 'Ghar tak chai pahunchao', t: 'auto', v: 32000, c: 2.6e7, g: 1.24 },
-  { id: 'gold', ic: '✨', nm: 'Sona Wali Chai', ds: 'Tap income x2', t: 'mult', v: 2, c: 1.2e8, g: 1.6 },
-  { id: 'franchise', ic: '🏪', nm: 'Chai Chain', ds: 'Franchise chalu', t: 'auto', v: 210000, c: 9e8, g: 1.25 },
-  { id: 'roastery', ic: '🏭', nm: 'Apni Roastery', ds: 'Bulk production', t: 'auto', v: 1.5e6, c: 1.4e10, g: 1.26 },
-  { id: 'empire', ic: '👑', nm: 'Chai Empire', ds: 'Sab kuch tumhara', t: 'auto', v: 1.2e7, c: 5e11, g: 1.27 }
+  { id: 'maggi', ic: '🍜', nm: 'Maggi Point', ds: 'Raat ka asli business', t: 'auto', v: 700, c: 320000, g: 1.22 },
+  { id: 'assist', ic: '🧑‍🍳', nm: 'Chai Assistant', ds: 'Poora staff laga do', t: 'auto', v: 4200, c: 1.6e6, g: 1.23 },
+  { id: 'seat', ic: '🪑', nm: 'Baithak', ds: 'Customer rukte hain', t: 'auto', v: 26000, c: 1.1e7, g: 1.24 },
+  { id: 'bike', ic: '🏍️', nm: 'Bike Delivery', ds: 'Ghar tak chai pahunchao', t: 'auto', v: 160000, c: 9e7, g: 1.25 },
+  { id: 'gold', ic: '✨', nm: 'Sona Wali Chai', ds: 'Tap income x2', t: 'mult', v: 2, c: 6e8, g: 1.6 },
+  { id: 'franchise', ic: '🏪', nm: 'Chai Chain', ds: 'Franchise chalu', t: 'auto', v: 1.1e6, c: 5e9, g: 1.26 },
+  { id: 'roastery', ic: '🏭', nm: 'Apni Roastery', ds: 'Bulk production', t: 'auto', v: 8e6, c: 8e10, g: 1.27 },
+  { id: 'empire', ic: '👑', nm: 'Chai Empire', ds: 'Sab kuch tumhara', t: 'auto', v: 6e7, c: 3e12, g: 1.28 }
 ];
 var UP_BY_ID = {};
 UPS.forEach(function (u, i) { UP_BY_ID[u.id] = u; u.idx = i; });
@@ -409,7 +459,10 @@ var ACHS = [
   { id: 'a21', ic: '🌟', nm: 'Chamak', ds: '100 legacy stars', chk: function (s) { return s.legacy >= 100; } },
   { id: 'a22', ic: '🎨', nm: 'Style', ds: '3 skin kharido', chk: function (s) { return s.skins.length >= 3; } },
   { id: 'a23', ic: '🎭', nm: 'Fashion', ds: 'Saari skin kharido', chk: function (s) { return s.skins.length >= SKINS.length; } },
-  { id: 'a24', ic: '🫖', nm: 'Chai Master', ds: 'Kettle level 100 karo', chk: function (s) { return lv(s, 'kettle') >= 100; } }
+  { id: 'a24', ic: '🫖', nm: 'Chai Master', ds: 'Kettle level 100 karo', chk: function (s) { return lv(s, 'kettle') >= 100; } },
+  { id: 'a25', ic: '🧕', nm: 'VIP Host', ds: '10 VIP serve karo', chk: function (s) { return s.vipServed >= 10; } },
+  { id: 'a26', ic: '⏱️', nm: 'Perfect', ds: '25 perfect pour karo', chk: function (s) { return s.perfects >= 25; } },
+  { id: 'a27', ic: '🥇', nm: 'Boss', ds: '5 boss order pure karo', chk: function (s) { return s.bossDone >= 5; } }
 ];
 
 var QUESTS = [
@@ -436,18 +489,20 @@ var SKINS = [
 
 function fresh() {
   return {
-    v: 1, coins: 0, totalEarned: 0, runEarned: 0, totalTaps: 0,
-    legacy: 0, runs: 0, boostEnd: 0, streak: 0, lastDay: '',
+    v: 3, coins: 0, totalEarned: 0, runEarned: 0, totalTaps: 0,
+    legacy: 0, runs: 0, boostEnd: 0, boost3End: 0, streak: 0, lastDay: '',
     lastSeen: Date.now(), sound: true, haptic: true, skin: 0, skins: [0],
-    up: {}, ach: {}, qIdx: 0, qProg: 0, qDone: false, tutDone: false
+    up: {}, ach: {}, qIdx: 0, qProg: 0, qDone: false, tutDone: false,
+    vipServed: 0, perfects: 0, bossDone: 0, area: 0,
+    lastBox: 0, lastDaily: 0, dailyDone: false, best: 0, nick: ''
   };
 }
 var S = fresh();
 var adBusy = false, lastTick = 0;
-
-function lv(s, id) { return s.up[id] || 0; }
+  function lv(s, id) { return s.up[id] || 0; }
 function sumLv(s) { var t = 0; for (var k in s.up) t += s.up[k]; return t; }
-  function tapAdd() {
+
+function tapAdd() {
   var a = 1;
   for (var i = 0; i < UPS.length; i++) { var u = UPS[i]; if (u.t === 'tap') a += lv(S, u.id) * u.v; }
   return a;
@@ -462,10 +517,14 @@ function autoRate() {
   for (var i = 0; i < UPS.length; i++) { var u = UPS[i]; if (u.t === 'auto') r += lv(S, u.id) * u.v; }
   return r;
 }
+function tierMult() {
+  var k = lv(S, 'kettle');
+  return 1 + (k >= 25 ? 1 : 0) + (k >= 50 ? 2 : 0) + (k >= 100 ? 4 : 0);
+}
 function achMult() { var n = 0; for (var k in S.ach) if (S.ach[k]) n++; return 1 + n * 0.03; }
 function legacyMult() { return 1 + S.legacy * 0.3; }
 function boostMult() { return S.boostEnd > Date.now() ? 2 : 1; }
-function globalMult() { return legacyMult() * achMult() * boostMult(); }
+function globalMult() { return legacyMult() * achMult() * boostMult() * tierMult(); }
 function tapValue() { return tapAdd() * tapMult() * globalMult(); }
 function rate() { return autoRate() * globalMult(); }
 function cost(u, level) { return Math.ceil(u.c * Math.pow(u.g, level)); }
@@ -484,13 +543,13 @@ function load() {
   for (var k in base) {
     if (d[k] !== undefined && d[k] !== null && typeof base[k] === typeof d[k]) base[k] = d[k];
   }
-  base.coins = Math.max(0, Number(base.coins) || 0);
-  base.totalEarned = Math.max(0, Number(base.totalEarned) || 0);
-  base.runEarned = Math.max(0, Number(base.runEarned) || 0);
-  base.totalTaps = Math.max(0, Number(base.totalTaps) || 0);
-  base.legacy = Math.max(0, Math.floor(Number(base.legacy) || 0));
-  base.runs = Math.max(0, Math.floor(Number(base.runs) || 0));
-  base.streak = Math.max(0, Math.floor(Number(base.streak) || 0));
+  ['coins', 'totalEarned', 'runEarned', 'totalTaps', 'vipServed', 'perfects', 'bossDone', 'best'].forEach(function (n) {
+    base[n] = Math.max(0, Number(base[n]) || 0);
+  });
+  ['legacy', 'runs', 'streak', 'area'].forEach(function (n) {
+    base[n] = Math.max(0, Math.floor(Number(base[n]) || 0));
+  });
+  base.area = clamp(base.area, 0, AREAS.length - 1);
   base.skin = clamp(Math.floor(Number(base.skin) || 0), 0, SKINS.length - 1);
   if (!Array.isArray(base.skins)) base.skins = [0];
   base.skins = base.skins.filter(function (x) { return typeof x === 'number' && x >= 0 && x < SKINS.length; });
@@ -542,7 +601,7 @@ function openModal(title, body, yes, no, yesLabel, noLabel) {
     box.appendChild(b1);
   }
   var b2 = document.createElement('button');
-  b2.className = 'mbtn pri'; b2.textContent = yesLabel || 'Haan';
+    b2.className = 'mbtn pri'; b2.textContent = yesLabel || 'Haan';
   b2.onclick = function () { closeModal(); if (yes) yes(); };
   box.appendChild(b2);
   $('modalWrap').classList.add('on');
@@ -560,9 +619,9 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-function burst(x, y, txt) {
+function burst(x, y, txt, col) {
   if (parts.length > 100) parts.splice(0, 24);
-  parts.push({ x: x, y: y, vx: (Math.random() - .5) * 55, vy: -95 - Math.random() * 45, life: 1, txt: txt, size: 16 + Math.random() * 6 });
+  parts.push({ x: x, y: y, vx: (Math.random() - .5) * 55, vy: -95 - Math.random() * 45, life: 1, txt: txt, size: 16 + Math.random() * 6, col: col });
   for (var i = 0; i < 7; i++) {
     parts.push({ x: x, y: y, vx: (Math.random() - .5) * 150, vy: -70 - Math.random() * 110, life: 1, txt: '', size: 2 + Math.random() * 2.4 });
   }
@@ -576,7 +635,7 @@ function drawParts(dt) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt;
     ctx.globalAlpha = Math.max(0, p.life);
     if (p.txt) {
-      ctx.fillStyle = '#ffdc9a';
+      ctx.fillStyle = p.col || '#ffdc9a';
       ctx.shadowColor = 'rgba(255,160,60,.9)'; ctx.shadowBlur = 12;
       ctx.font = '700 ' + p.size + 'px Georgia, serif';
       ctx.textAlign = 'center';
@@ -596,24 +655,35 @@ function ripple(x, y) {
   r.style.left = x + 'px'; r.style.top = y + 'px';
   $('ripples').appendChild(r);
   setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 600);
-    }
-  var combo = 0, comboTimer = 0;
+}
+
+var combo = 0, comboTimer = 0;
 function comboMult() { return 1 + Math.min(combo, 60) * 0.02; }
 
-function doTap(ev) {
+function addCoins(n) {
+  S.coins += n; S.totalEarned += n; S.runEarned += n;
+  if (S.totalEarned > S.best) S.best = S.totalEarned;
+    }
+  function doTap(ev) {
   var st = $('stage');
   st.classList.add('hit');
   setTimeout(function () { st.classList.remove('hit'); }, 80);
 
-  combo++; comboTimer = 1.2;
-  var gain = tapValue() * comboMult();
-  S.coins += gain; S.totalEarned += gain; S.runEarned += gain; S.totalTaps++;
-  questProgress('tap', 1);
-
   var cr = cv.getBoundingClientRect();
   var x = (ev && ev.clientX ? ev.clientX : W / 2) - cr.left;
   var y = (ev && ev.clientY ? ev.clientY : H / 2) - cr.top;
-  burst(x, y, '+' + fmt(gain));
+
+  if (EV.type === 'perfect') { resolvePour(); return; }
+
+  combo++; comboTimer = 1.2;
+  var mult = comboMult();
+  if (EV.type === 'rush') mult *= 2;
+  var gain = tapValue() * mult;
+  addCoins(gain);
+  S.totalTaps++;
+  questProgress('tap', 1);
+
+  burst(x, y, '+' + fmt(gain), EV.type === 'rush' ? '#ff9f7a' : null);
   ripple(x, y);
 
   var cc = $('coins');
@@ -624,6 +694,10 @@ function doTap(ev) {
   beep(400 + Math.random() * 110, 0.06, 0.03, 'triangle');
   buzz(7);
 
+  if (EV.type === 'spoil') {
+    EV.got++;
+    if (EV.got >= EV.need) endEvent(true);
+  }
   if (S.totalTaps >= 3) { S.tutDone = true; $('tut').classList.add('gone'); }
 }
 
@@ -651,6 +725,15 @@ function buy(id) {
   questProgress('buy', 1);
   beep(300, .09, .05, 'square'); buzz(11);
   checkAch();
+  if (id === 'kettle') { applySkin(); checkTier(); }
+}
+
+function checkTier() {
+  var k = lv(S, 'kettle');
+  if (k === 25 || k === 50 || k === 100) {
+    toast('Kettle tier badha! Income x' + tierMult());
+    beep(900, .2, .06, 'sine');
+  }
 }
 
 function checkAch() {
@@ -668,6 +751,143 @@ function checkAch() {
   }
 }
 
+/* ---------- EVENTS ---------- */
+var EV = { type: null, end: 0, got: 0, need: 0, next: 45, needle: 0, dir: 1, speed: 0 };
+
+function evShow(title, sub, tint) {
+  $('evTitle').textContent = title;
+  $('evSub').textContent = sub || '';
+  $('evTint').className = tint || '';
+  $('evLayer').classList.add('on');
+}
+function evHide() {
+  $('evLayer').classList.remove('on');
+  $('evTint').className = '';
+  $('pourBar').classList.remove('on');
+  $('vip').classList.remove('on');
+  $('custG').classList.remove('on');
+  $('steamG').classList.remove('hot');
+  $('evTitle').textContent = '';
+  $('evSub').textContent = '';
+  $('evTime').textContent = '';
+  EV.type = null;
+}
+
+function pickEvent() {
+  if (EV.type) return;
+  var pool = ['rush', 'perfect', 'spoil'];
+  if (S.totalEarned > 5000) pool.push('vip');
+  if (S.totalEarned > 200000) pool.push('boss');
+  var t = pool[Math.floor(Math.random() * pool.length)];
+  startEvent(t);
+}
+
+function startEvent(t) {
+  EV.type = t;
+  EV.got = 0;
+  buzz([10, 30, 10]);
+  if (t === 'rush') {
+    EV.end = Date.now() + 15000;
+    evShow('Bheed Aayi!', 'Double paisa — 15 second', 'rush');
+    $('custG').classList.add('on');
+    beep(620, .2, .05, 'sine');
+  } else if (t === 'perfect') {
+    EV.end = Date.now() + 4000;
+    EV.needle = 0; EV.dir = 1; EV.speed = 0.95;
+    evShow('Perfect Pour', 'Green zone me rok do', '');
+    $('pourBar').classList.add('on');
+  } else if (t === 'spoil') {
+    EV.end = Date.now() + 10000;
+    EV.need = 20;
+    evShow('Doodh Phat Gaya!', '20 tap karke bachao', 'spoil');
+    beep(240, .3, .05, 'sawtooth');
+  } else if (t === 'vip') {
+    EV.end = Date.now() + 8000;
+    evShow('VIP Aaya', 'Golden mehndi wali — tap karo', '');
+    $('vip').classList.add('on');
+    $('vip').onclick = serveVip;
+    beep(760, .15, .05, 'sine');
+  } else if (t === 'boss') {
+    EV.end = Date.now() + 25000;
+    EV.need = 60;
+    evShow('Boss Order', '60 cups — 25 second', 'rush');
+    $('steamG').classList.add('hot');
+    beep(560, .25, .06, 'sine');
+  }
+}
+
+function serveVip() {
+  if (EV.type !== 'vip') return;
+  var g = tapValue() * 15;
+  addCoins(g);
+  S.vipServed++;
+  burst(W / 2, H * .45, '+' + fmt(g), '#ffdc9a');
+  toast('VIP khush! +' + fmt(g));
+  beep(980, .18, .06, 'sine');
+  buzz(30);
+  checkAch();
+  endEvent(true);
+}
+
+function resolvePour() {
+  var p = EV.needle;
+  $('pourBar').classList.remove('on');
+  if (p >= 42 && p <= 58) {
+    S.perfects++;
+    S.boostEnd = Math.max(S.boostEnd, Date.now() + 15000);
+    EV.boost3End = Date.now() + 15000;
+    toast('PERFECT! 3X for 15s');
+    beep(1000, .2, .07, 'sine');
+    buzz([15, 40, 15]);
+    burst(W / 2, H * .55, 'PERFECT', '#7dffe8');
+    checkAch();
+    endEvent(true);
+  } else {
+    toast('Miss — dobara try karo');
+    beep(220, .16, .05, 'square');
+    endEvent(false);
+  }
+}
+
+function endEvent(win) {
+  var t = EV.type;
+  if (win) {
+    if (t === 'spoil') { var g = Math.max(300, rate() * 300); addCoins(g); toast('Bach gaya! +' + fmt(g)); }
+    if (t === 'boss') { var g2 = Math.max(1000, rate() * 900); addCoins(g2); S.bossDone++; toast('Boss order pura! +' + fmt(g2)); }
+  } else {
+    if (t === 'spoil') toast('Doodh kharab ho gaya');
+    if (t === 'boss') toast('Order miss ho gaya');
+  }
+  evHide();
+  EV.next = 40 + Math.random() * 45;
+}
+
+function evTick(dt) {
+  if (!EV.type) {
+    EV.next -= dt;
+    if (EV.next <= 0) pickEvent();
+    return;
+  }
+  var left = Math.max(0, (EV.end - Date.now()) / 1000);
+  if (EV.type === 'perfect') {
+    EV.needle += EV.dir * EV.speed * dt * 100;
+    if (EV.needle >= 100) { EV.needle = 100; EV.dir = -1; }
+    if (EV.needle <= 0) { EV.needle = 0; EV.dir = 1; }
+    $('pourNeedle').style.left = EV.needle + '%';
+    $('evTime').textContent = '';
+  } else if (EV.type === 'boss') {
+    EV.got = Math.floor(combo);
+    $('evTime').textContent = Math.min(EV.got, EV.need) + ' / ' + EV.need;
+    if (EV.got >= EV.need) { endEvent(true); return; }
+  } else {
+    $('evTime').textContent = left.toFixed(1);
+  }
+  if (left <= 0) {
+    if (EV.type === 'perfect') resolvePour();
+    else endEvent(false);
+  }
+                             }
+  /* ---------- prestige / ads ---------- */
 function prestigeGain() {
   if (S.runEarned < PRESTIGE_AT) return 0;
   return Math.max(1, Math.floor(Math.pow(S.runEarned / PRESTIGE_AT, 0.6) * 2));
@@ -678,7 +898,7 @@ function doPrestige() {
   S.legacy += g; S.runs++;
   S.coins = 0; S.runEarned = 0; S.up = {};
   S.qIdx = 0; S.qProg = 0; S.qDone = false; S.boostEnd = 0;
-  save(); checkAch(); renderAll();
+  save(); checkAch(); renderAll(); applySkin();
   toast('Naya Thela! +' + g + ' legacy star');
   beep(520, .3, .07, 'sine'); buzz([20, 40, 20]);
 }
@@ -708,13 +928,14 @@ function watchAd(kind) {
 }
 function grantAd(kind) {
   if (kind === 'boost') { S.boostEnd = Date.now() + 4 * 60000; toast('2X income, 4 minute'); }
+  else if (kind === 'boost3') { S.boostEnd = Date.now() + 10 * 60000; toast('3X income, 10 minute'); }
   else if (kind === 'cash') {
     var amt = Math.max(50, rate() * 120);
-    S.coins += amt; S.totalEarned += amt; S.runEarned += amt;
-    toast('+' + fmt(amt) + ' coins');
+    addCoins(amt); toast('+' + fmt(amt) + ' coins');
   } else if (kind === 'box') {
     var pick = UPS[Math.floor(Math.random() * Math.min(UPS.length, 6 + Math.floor(S.runs)))];
     if (pick) { S.up[pick.id] = lv(S, pick.id) + 3; toast(pick.nm + ' +3 level'); }
+    S.lastBox = Date.now();
   } else if (kind === 'skin') {
     var locked = SKINS.filter(function (s, i) { return S.skins.indexOf(i) < 0; });
     if (locked.length) {
@@ -736,8 +957,8 @@ function offlineCheck() {
   if (earn < 1) return;
   openModal('Helper ne kaam kiya',
     'Tumhare thele pe <b>' + fmt(earn) + '</b> coins jama hue.<br><small>(' + Math.floor(capped / 60) + ' minute ka hisaab)</small>',
-    function () { S.coins += earn; S.totalEarned += earn; S.runEarned += earn; toast('+' + fmt(earn) + ' coins'); save(); },
-    function () { S.coins += earn * 2; S.totalEarned += earn * 2; S.runEarned += earn * 2; toast('Ad: +' + fmt(earn * 2) + ' coins'); save(); },
+    function () { addCoins(earn); toast('+' + fmt(earn) + ' coins'); save(); },
+    function () { addCoins(earn * 2); toast('Ad: +' + fmt(earn * 2) + ' coins'); save(); },
     '2X lo (Ad)', 'Normal lo');
 }
 
@@ -750,11 +971,29 @@ function streakCheck() {
   S.streak = (S.lastDay === yKey) ? S.streak + 1 : 1;
   S.lastDay = t;
   var reward = Math.max(200, rate() * 60) * Math.min(S.streak, 7);
-  S.coins += reward; S.totalEarned += reward; S.runEarned += reward;
+  addCoins(reward);
   setTimeout(function () { toast('Din ' + S.streak + ' streak! +' + fmt(reward) + ' coins'); }, 700);
   checkAch(); save();
-            }
-  var current = 'shop';
+}
+
+function areaCheck() {
+  var want = 0;
+  for (var i = 0; i < AREAS.length; i++) if (S.totalEarned >= AREAS[i].t) want = i;
+  if (want !== S.area) {
+    S.area = want;
+    $('areaTag').textContent = AREAS[want].nm;
+    applyArea();
+    toast('Naya area: ' + AREAS[want].nm);
+    beep(720, .2, .06, 'sine');
+  }
+}
+function applyArea() {
+  var a = AREAS[S.area] || AREAS[0];
+  $('scene').style.filter = 'hue-rotate(' + a.hue + 'deg)';
+}
+
+/* ---------- SHEET ---------- */
+var current = 'shop';
 var TITLES = { shop: 'Dukaan', quest: 'Kaam', ach: 'Badge', skin: 'Look', more: 'Aur' };
 function openSheet(p) {
   current = p;
@@ -784,10 +1023,10 @@ function buildShop() {
   pane.innerHTML = '';
   var ad = document.createElement('div');
   ad.className = 'banner';
-  ad.innerHTML = '<b>Free coins:</b> ad dekh ke 2X income lo';
+  ad.innerHTML = '<b>Free coins:</b> ad dekh ke boost lo';
   var row = document.createElement('div');
   row.style.cssText = 'display:flex;gap:6px;margin-top:8px';
-  [['boost', '2X 4min'], ['cash', 'Cash'], ['box', 'Upgrade']].forEach(function (p) {
+  [['boost', '2X 4min'], ['boost3', '3X 10min'], ['cash', 'Cash']].forEach(function (p) {
     var b = document.createElement('button');
     b.className = 'buy'; b.style.flex = '1'; b.textContent = p[1];
     b.onclick = function () { watchAd(p[0]); };
@@ -815,7 +1054,7 @@ function buildShop() {
 function updateShop() {
   for (var i = 0; i < cardRefs.length; i++) {
     var r = cardRefs[i], u = r.u, level = lv(S, u.id), c = cost(u, level);
-    r.el.classList.toggle('locked', i > 1 && level === 0 && S.coins < c * 0.4 && S.totalEarned < u.c * 0.5);
+    r.el.classList.toggle('locked', i > 2 && level === 0 && S.coins < c * 0.4 && S.totalEarned < u.c * 0.5);
     r.lv.textContent = level > 0 ? 'Lv ' + level : '';
     var eff = u.t === 'auto' ? '+' + fmt(u.v * globalMult()) + '/s'
       : u.t === 'tap' ? '+' + fmt(u.v) + ' per tap' : 'x' + u.v + ' tap';
@@ -823,9 +1062,8 @@ function updateShop() {
     r.btn.innerHTML = fmt(c) + '<small>coins</small>';
     r.btn.classList.toggle('no', S.coins < c);
   }
-}
-
-function renderQuest() {
+    }
+  function renderQuest() {
   var pane = $('p-quest');
   pane.innerHTML = '';
   var q = QUESTS[S.qIdx];
@@ -847,7 +1085,7 @@ function renderQuest() {
   b.textContent = S.qDone ? 'Inaam lo' : 'Pura karo';
   b.onclick = function () {
     if (!S.qDone) { toast('Pehle pura karo'); return; }
-    S.coins += q.rw; S.totalEarned += q.rw; S.runEarned += q.rw;
+    addCoins(q.rw);
     S.qIdx = Math.min(S.qIdx + 1, QUESTS.length - 1);
     S.qProg = 0; S.qDone = false;
     toast('+' + fmt(q.rw) + ' coins');
@@ -855,6 +1093,24 @@ function renderQuest() {
     renderQuest(); checkAch();
   };
   pane.appendChild(b);
+
+  var d = document.createElement('div');
+  d.className = 'banner';
+  d.style.marginTop = '10px';
+  d.innerHTML = 'Daily special order: <b>' + (S.dailyDone ? 'aaj pura ho gaya' : 'available') + '</b>';
+  var db = document.createElement('button');
+  db.className = 'buy';
+  db.style.cssText = 'width:100%;margin-top:8px';
+  db.textContent = S.dailyDone ? 'Kal wapas aao' : 'Ad dekh ke accept karo';
+  db.onclick = function () {
+    if (S.dailyDone) { toast('Kal aana'); return; }
+    S.dailyDone = true;
+    var g = Math.max(2000, rate() * 600);
+    addCoins(g);
+    toast('Special order: +' + fmt(g));
+    save(); renderQuest();
+  };
+  pane.appendChild(d); pane.appendChild(db);
 }
 
 function renderAch() {
@@ -874,8 +1130,9 @@ function renderAch() {
       '</div><div class="sub">' + a.ds + '</div></div><div class="tick">' + (got ? '✓' : '') + '</div>';
     pane.appendChild(d);
   });
-    }
-  function renderSkin() {
+}
+
+function renderSkin() {
   var pane = $('p-skin');
   pane.innerHTML = '';
   var head = document.createElement('div');
@@ -912,15 +1169,15 @@ function applySkin() {
   if (!g) return;
   var s = SKINS[S.skin] || SKINS[0];
   g.style.filter = 'hue-rotate(' + (s.hue || 0) + 'deg) brightness(' + (s.br || 1) + ')';
-}
-
-function renderMore() {
+                         }
+  function renderMore() {
   var pane = $('p-more');
   pane.innerHTML = '';
   var g = prestigeGain();
   var box = document.createElement('div');
   box.className = 'banner';
-  box.innerHTML = 'Legacy stars: <b>' + S.legacy + '</b><br>Har star = +30% permanent income<br><br>' +
+  box.innerHTML = 'Legacy stars: <b>' + S.legacy + '</b> · Kettle tier x<b>' + tierMult() + '</b><br>' +
+    'Har star = +30% permanent income<br><br>' +
     'Is run me: <b>' + fmt(S.runEarned) + '</b> · Prestige se: <b>' + g + '</b> star';
   pane.appendChild(box);
 
@@ -935,6 +1192,17 @@ function renderMore() {
       doPrestige, true, 'Haan, reset', 'Ruko');
   };
   pane.appendChild(pb);
+
+  var bx = document.createElement('button');
+  bx.className = 'buy';
+  bx.style.cssText = 'width:100%;margin-top:8px';
+  var ready = Date.now() - S.lastBox > 4 * 3600 * 1000;
+  bx.textContent = ready ? 'Free upgrade box (Ad)' : 'Box agla: ' + boxLeft();
+  bx.onclick = function () {
+    if (!ready) { toast('Abhi ready nahi'); return; }
+    watchAd('box');
+  };
+  pane.appendChild(bx);
 
   var sect = document.createElement('div');
   sect.className = 'sect'; sect.textContent = 'Settings';
@@ -965,7 +1233,7 @@ function renderMore() {
     openModal('Sab reset?', 'Coins, upgrade, legacy star — sab mit jaayenge.',
       function () {
         try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-        S = fresh(); applySkin(); renderAll(); save(); toast('Reset ho gaya');
+        S = fresh(); applySkin(); applyArea(); renderAll(); save(); toast('Reset ho gaya');
       }, true, 'Haan', 'Nahi');
   };
   c3.appendChild(b3);
@@ -974,8 +1242,14 @@ function renderMore() {
   var info = document.createElement('div');
   info.className = 'banner';
   info.style.marginTop = '10px';
-  info.innerHTML = 'Chai Tapri Tycoon v1.2<br><small>Offline earning 8 ghante tak jama hoti hai.</small>';
+  info.innerHTML = 'Chai Tapri Tycoon v1.3<br><small>Offline earning 8 ghante tak jama hoti hai.</small>';
   pane.appendChild(info);
+}
+function boxLeft() {
+  var ms = 4 * 3600 * 1000 - (Date.now() - S.lastBox);
+  if (ms < 0) return 'ready';
+  var m = Math.ceil(ms / 60000);
+  return m > 60 ? Math.ceil(m / 60) + ' ghante' : m + ' min';
 }
 
 function renderAll() { renderQuest(); renderAch(); renderSkin(); renderMore(); updateShop(); }
@@ -991,22 +1265,27 @@ function updateNext() {
   $('nextCost').textContent = fmt(bc);
   $('nextFill').style.width = Math.min(100, (S.coins / bc) * 100) + '%';
 }
-  function tick(now) {
+
+function tick(now) {
   var dt = Math.min(0.25, (now - lastTick) / 1000 || 0);
   lastTick = now;
 
   var r = rate();
-  if (r > 0) {
-    var g = r * dt;
-    S.coins += g; S.totalEarned += g; S.runEarned += g;
-  }
+  if (r > 0) addCoins(r * dt);
+
   if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 0; }
 
+  evTick(dt);
+  areaCheck();
   drawParts(dt);
+
   $('coins').textContent = fmt(S.coins);
   $('rateVal').textContent = r > 0 ? fmt(r) + '/s' : '—';
   $('legacyLbl').textContent = S.legacy > 0 ? '⭐ ' + S.legacy : '';
-  $('boostPill').style.display = S.boostEnd > Date.now() ? 'inline-block' : 'none';
+  var boosted = S.boostEnd > Date.now();
+  $('boostPill').style.display = boosted ? 'inline-block' : 'none';
+  if (boosted) $('boostPill').textContent = 'BOOST';
+  $('daynight').style.opacity = (Date.now() % 600000) < 300000 ? '0' : '.45';
   updateNext();
   if (current === 'shop' && $('sheetWrap').classList.contains('on')) updateShop();
 
@@ -1018,6 +1297,9 @@ function boot() {
   resize();
   buildShop();
   renderAll();
+  applySkin();
+  applyArea();
+  $('areaTag').textContent = (AREAS[S.area] || AREAS[0]).nm;
   streakCheck();
   setTimeout(offlineCheck, 500);
   if (S.tutDone) $('tut').classList.add('gone');
@@ -1053,7 +1335,7 @@ function boot() {
 
   $('bMenu').onclick = function () {
     openModal('Chai Tapri Tycoon',
-      'Tap karo, upgrade kharido, helper lagao.<br>Prestige se permanent star kamao.',
+      'Tap karo, upgrade kharido, helper lagao.<br>Events aate rehte hain — unhe pakdo.',
       null, true, 'OK', 'Band');
   };
   $('modalWrap').addEventListener('click', function (e) { if (e.target === $('modalWrap')) closeModal(); });
